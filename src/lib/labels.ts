@@ -95,3 +95,40 @@ export const ORDER_STATUS: Record<OrderStatus, { label: string; color: string }>
   DELIVERED: { label: 'تم التسليم', color: 'green' },
   CANCELLED: { label: 'ملغي', color: 'red' },
 };
+
+export type ActivityKind =
+  | 'FOLLOW_UP' | 'COLLECTION' | 'COMPLAINT' | 'WAITING' | 'OFFER' | 'INSTALLATION' | 'MAINTENANCE'
+  | 'CONTRACT' | 'BLACKLIST' | 'REJECTED' | 'NOTE';
+export const ACTIVITY_KIND: Labeled<ActivityKind> = {
+  FOLLOW_UP: { label: 'متابعة', color: 'blue' },
+  COLLECTION: { label: 'تحصيل', color: 'green' },
+  COMPLAINT: { label: 'شكوى', color: 'red' },
+  WAITING: { label: 'انتظار', color: 'gold' },
+  OFFER: { label: 'عرض', color: 'purple' },
+  INSTALLATION: { label: 'تركيب', color: 'cyan' },
+  MAINTENANCE: { label: 'صيانة', color: 'geekblue' },
+  CONTRACT: { label: 'تعاقد', color: 'cyan' },
+  BLACKLIST: { label: 'بلاك ليست', color: 'magenta' },
+  REJECTED: { label: 'رفض', color: 'volcano' },
+  NOTE: { label: 'ملاحظة', color: 'default' },
+};
+
+export type DevicePaymentType = 'CASH' | 'INSTALLMENTS' | 'FOLLOW_UP_CARD';
+export const DEVICE_PAYMENT: Labeled<DevicePaymentType> = {
+  CASH: { label: 'كاش', color: 'green' },
+  INSTALLMENTS: { label: 'قسط', color: 'blue' },
+  FOLLOW_UP_CARD: { label: 'كارت متابعة', color: 'purple' },
+};
+
+/** Filter stages as the office names them (stage 0 = periodic maintenance kit). */
+export const STAGE_NAME: Record<number, string> = {
+  0: 'صيانة دورية (Flow + Forway)',
+  1: 'المرحلة الأولى',
+  2: 'المرحلة الثانية',
+  3: 'المرحلة الثالثة',
+  4: 'الممبرين',
+  5: 'بوست كربون',
+  6: 'كالسيت',
+  7: 'إنفراريد IR',
+  8: 'المرحلة الثامنة',
+};

@@ -183,3 +183,4 @@ input:focus-visible, textarea:focus-visible, .ant-select-selection-search-input:
   .print-area, .print-area * { visibility: visible; }
   .print-area { position: absolute; inset: 0; padding: 24px; }
 }
+.nowrap { white-space: nowrap; }

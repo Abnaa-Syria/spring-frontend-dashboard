@@ -1,10 +1,11 @@
 import {
-  CalendarOutlined, EditOutlined, EnvironmentOutlined, FileTextOutlined, MobileOutlined, PhoneOutlined, PlusOutlined,
+  CalendarOutlined, ClockCircleOutlined, EditOutlined, EnvironmentOutlined, FileTextOutlined, MobileOutlined, PhoneOutlined, PlusOutlined,
   ShoppingCartOutlined, StarOutlined, ToolOutlined,
 } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { Avatar, Badge, Button, Card, Col, Empty, Flex, Row, Skeleton, Space, Table, Tabs, Tag, Typography } from 'antd';
+import { Alert, Avatar, Badge, Button, Card, Col, Empty, Flex, Row, Skeleton, Space, Table, Tabs, Tag, Typography } from 'antd';
 import dayjs from 'dayjs';
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { EnumTag } from '../../components/EnumTag';
 import { PageHeader } from '../../components/PageHeader';
@@ -14,27 +15,29 @@ import { useAuth } from '../../lib/auth';
 import { fmtAddress, fmtDate, fmtDateTime, fmtMoney, fmtNumber } from '../../lib/format';
 import { ORDER_STATUS, PRIORITY, SERVICE_KIND, SERVICE_STATUS, type OrderStatus } from '../../lib/labels';
 import { useTabParam } from '../../lib/useOpenParam';
-import type { CustomerDetail } from './types';
+import { ActivityLog } from './ActivityLog';
+import { DeviceCard } from './DeviceCard';
+import { customerSince, type CustomerDetail } from './types';
 
 const OPEN = ['PENDING', 'SCHEDULED', 'ASSIGNED', 'ON_THE_WAY', 'ARRIVED', 'IN_PROGRESS'];
 
-function dueTag(date: string | null) {
-  if (!date) return <Typography.Text type="secondary">—</Typography.Text>;
-  const days = dayjs(date).startOf('day').diff(dayjs().startOf('day'), 'day');
-  const color = days < 0 ? 'red' : days <= 7 ? 'orange' : 'default';
-  const hint = days < 0 ? `متأخرة ${-days} يوم` : days === 0 ? 'اليوم' : `بعد ${days} يوم`;
-  return <Space size={4} wrap>{fmtDate(date)}<Tag color={color}>{hint}</Tag></Space>;
-}
+/** No call, visit or collection for this long → the customer most likely stopped dealing with the company. */
+const DORMANT_MONTHS = 18;
 
 export function CustomerDetailPage() {
   const id = Number(useParams().id);
   const { can } = useAuth();
   const navigate = useNavigate();
   const [tab, setTab] = useTabParam('devices');
+  const [historyDevice, setHistoryDevice] = useState<number>();
 
   const { data: c, isLoading } = useQuery({
     queryKey: ['customer', id],
     queryFn: async () => (await api.get<CustomerDetail>(`/customers/${id}`)).data,
+  });
+  const { data: lastActivity } = useQuery({
+    queryKey: ['customer-activities', id, 'last'],
+    queryFn: async () => (await api.get<{ lastActivityAt: string | null }>(`/customers/${id}/activities`, { params: { pageSize: 1 } })).data.lastActivityAt,
   });
 
   if (isLoading || !c) return <Card><Skeleton active avatar paragraph={{ rows: 6 }} /></Card>;
@@ -66,16 +69,22 @@ export function CustomerDetailPage() {
             <Flex gap={8} wrap align="center">
               <Typography.Text strong style={{ fontSize: 16 }}>بيانات العميل</Typography.Text>
               {c.userId ? <Tag color="green" icon={<MobileOutlined />}>مسجل في التطبيق</Tag> : <Tag>غير مسجل في التطبيق</Tag>}
-              {c.legacyCustomerId && <Tag>النظام القديم: {c.legacyCustomerId}</Tag>}
+              {c.isBlacklisted && <Tag color="magenta">بلاك ليست</Tag>}
+              {lastActivity && dayjs().diff(lastActivity, 'month') >= DORMANT_MONTHS && <Tag color="orange">منقطع عن التعامل</Tag>}
             </Flex>
             <Flex gap={20} wrap style={{ color: 'var(--c-muted)' }}>
-              <span><PhoneOutlined /> <bdi dir="ltr">{c.phone}</bdi>{c.altPhone && <> · <bdi dir="ltr">{c.altPhone}</bdi></>}</span>
+              <span><PhoneOutlined /> {c.phone ? <bdi dir="ltr">{c.phone}</bdi> : 'لا يوجد موبايل'}{c.altPhone && <> · <bdi dir="ltr">{c.altPhone}</bdi></>}</span>
               {defaultAddress && <span><EnvironmentOutlined /> {fmtAddress(defaultAddress)}</span>}
-              <span><CalendarOutlined /> عميل منذ {fmtDate(c.createdAt)}</span>
+              <span><CalendarOutlined /> عميل منذ {fmtDate(customerSince(c))}</span>
               {c.nationalIdLast4 && <span>الرقم القومي •••• {c.nationalIdLast4}</span>}
+              {lastActivity && <span><ClockCircleOutlined /> آخر تعامل {fmtDate(lastActivity)}</span>}
             </Flex>
+            {c.notes && <Typography.Text type="secondary" style={{ whiteSpace: 'pre-line', fontSize: 13 }}>{c.notes}</Typography.Text>}
           </Flex>
         </Flex>
+        {c.isBlacklisted && (
+          <Alert type="error" showIcon style={{ marginTop: 12 }} message="العميل ده في القائمة السوداء" description={c.blacklistReason ?? undefined} />
+        )}
       </Card>
 
       <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
@@ -106,55 +115,23 @@ export function CustomerDetailPage() {
             {
               key: 'devices',
               label: <Space size={6}>الأجهزة<Badge count={c.devices.length} color="var(--c-badge-muted)" size="small" /></Space>,
-              children: (
-                <Table
-                  rowKey="id"
-                  pagination={false}
-                  dataSource={c.devices}
-                  scroll={{ x: 760 }}
-                  locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="لا توجد أجهزة" /> }}
-                  expandable={{
-                    rowExpandable: (d) => d.cartridges.length > 0,
-                    expandedRowRender: (d) => (
-                      <Flex gap={8} wrap>
-                        {d.cartridges.map((k) => (
-                          <Card key={k.id} size="small" style={{ minWidth: 180 }}>
-                            <Typography.Text strong>المرحلة {k.stage}</Typography.Text>
-                            <div style={{ fontSize: 13 }}>{k.product?.nameAr ?? 'شمعة'}</div>
-                            <Typography.Text type="secondary" style={{ fontSize: 12 }}>رُكبت {fmtDate(k.installedAt)}</Typography.Text>
-                            <div style={{ marginTop: 4 }}>{dueTag(k.nextDueAt)}</div>
-                          </Card>
-                        ))}
-                      </Flex>
-                    ),
-                  }}
-                  columns={[
-                    {
-                      title: 'الجهاز',
-                      render: (_, d) => (
-                        <>
-                          <Typography.Text strong>{d.product?.nameAr ?? d.modelName}</Typography.Text>
-                          {d.product && <div><Typography.Text type="secondary" style={{ fontSize: 12 }}>{d.product.sku}</Typography.Text></div>}
-                        </>
-                      ),
-                    },
-                    { title: 'الرقم التسلسلي', dataIndex: 'serialNumber', render: (v) => (v ? <bdi dir="ltr">{v}</bdi> : '—') },
-                    {
-                      title: 'مكان التركيب',
-                      render: (_, d) => {
-                        const a = c.addresses.find((x) => x.id === d.addressId);
-                        return a ? (a.label ?? [a.area, a.city].filter(Boolean).join('، ')) : '—';
-                      },
-                    },
-                    { title: 'التركيب', dataIndex: 'installedAt', render: fmtDate },
-                    { title: 'الشمعات', render: (_, d) => d.cartridges.length || '—' },
-                    {
-                      title: 'الصيانة القادمة',
-                      render: (_, d) => (d.status === 'ACTIVE' ? dueTag(d.nextMaintenanceAt) : <Tag>{d.status === 'REPLACED' ? 'مستبدل' : 'غير نشط'}</Tag>),
-                    },
-                  ]}
-                />
+              children: c.devices.length === 0 ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="لا توجد أجهزة" /> : (
+                <>
+                  {c.devices.map((d) => (
+                    <DeviceCard
+                      key={d.id}
+                      device={d}
+                      address={c.addresses.find((a) => a.id === d.addressId)}
+                      onShowHistory={() => { setHistoryDevice(d.id); setTab('history'); }}
+                    />
+                  ))}
+                </>
               ),
+            },
+            {
+              key: 'history',
+              label: 'السجل',
+              children: <ActivityLog customerId={id} devices={c.devices} deviceId={historyDevice} onDeviceChange={setHistoryDevice} />,
             },
             {
               key: 'requests',
