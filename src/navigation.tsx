@@ -1,5 +1,5 @@
 import {
-  AppstoreOutlined, BarChartOutlined, PhoneOutlined, CalendarOutlined, DashboardOutlined, DropboxOutlined, EnvironmentOutlined, RiseOutlined,
+  AppstoreOutlined, BarChartOutlined, CreditCardOutlined, PhoneOutlined, CalendarOutlined, DashboardOutlined, DropboxOutlined, EnvironmentOutlined, RiseOutlined,
   SettingOutlined, ShoppingCartOutlined, TeamOutlined, ToolOutlined, UserOutlined, WalletOutlined,
 } from '@ant-design/icons';
 import type { ReactNode } from 'react';
@@ -43,6 +43,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: 'المالية والمخزون',
     items: [
       { path: '/invoices', label: 'الفواتير والتحصيل', icon: <WalletOutlined />, permission: 'invoice.read' },
+      { path: '/installments', label: 'الأقساط', icon: <CreditCardOutlined />, permission: 'customer.read' },
       { path: '/inventory', label: 'المخزون والعهد', icon: <DropboxOutlined />, permission: 'inventory.read' },
       { path: '/reports', label: 'التقارير', icon: <BarChartOutlined />, permission: 'report.read' },
     ],

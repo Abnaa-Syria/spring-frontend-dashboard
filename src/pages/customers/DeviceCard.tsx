@@ -1,8 +1,12 @@
-import { HistoryOutlined } from '@ant-design/icons';
+import { CreditCardOutlined, HistoryOutlined } from '@ant-design/icons';
 import { Button, Card, Col, Descriptions, Empty, Flex, Progress, Row, Space, Table, Tag, Typography } from 'antd';
 import dayjs from 'dayjs';
+import { useState } from 'react';
+import { useAuth } from '../../lib/auth';
 import { fmtAddress, fmtDate, fmtMoney, fmtNumber } from '../../lib/format';
 import { DEVICE_PAYMENT, STAGE_NAME } from '../../lib/labels';
+import { InstallmentDrawer } from '../installments/InstallmentDrawer';
+import { PlanFormModal } from '../installments/PlanFormModal';
 import type { Address, CustomerDevice } from './types';
 
 function dueTag(date: string | null) {
@@ -20,11 +24,15 @@ function overdueText(days: number) {
 }
 
 /** One device as the office knows it: the card header, its stages, salt readings and installments. */
-export function DeviceCard({ device: d, address, onShowHistory }: {
+export function DeviceCard({ device: d, customerId, address, onShowHistory }: {
   device: CustomerDevice;
+  customerId: number;
   address?: Address;
   onShowHistory: () => void;
 }) {
+  const { can } = useAuth();
+  const [drawer, setDrawer] = useState(false);
+  const [planForm, setPlanForm] = useState(false);
   const plan = d.installmentPlan;
   const paid = plan?.installments.filter((i) => Number(i.paidAmount) >= Number(i.amount)).length ?? 0;
   const remaining = plan?.installments.reduce((t, i) => t + Number(i.amount) - Number(i.paidAmount), 0) ?? 0;
@@ -47,7 +55,14 @@ export function DeviceCard({ device: d, address, onShowHistory }: {
           {d.status !== 'ACTIVE' && <Tag>{d.status === 'REPLACED' ? 'مستبدل' : 'غير نشط'}</Tag>}
         </Flex>
       }
-      extra={<Button size="small" icon={<HistoryOutlined />} onClick={onShowHistory}>السجل ({fmtNumber(d._count.activities)})</Button>}
+      extra={(
+        <Space size={6}>
+          {plan
+            ? <Button size="small" icon={<CreditCardOutlined />} onClick={() => setDrawer(true)}>الأقساط</Button>
+            : can('customer.write') && <Button size="small" icon={<CreditCardOutlined />} onClick={() => setPlanForm(true)}>خطة أقساط</Button>}
+          <Button size="small" icon={<HistoryOutlined />} onClick={onShowHistory}>السجل ({fmtNumber(d._count.activities)})</Button>
+        </Space>
+      )}
     >
       <Descriptions
         size="small"
@@ -137,6 +152,8 @@ export function DeviceCard({ device: d, address, onShowHistory }: {
           )}
         </div>
       )}
+      <InstallmentDrawer deviceId={drawer ? d.id : null} onClose={() => setDrawer(false)} />
+      <PlanFormModal device={planForm ? d : null} customerId={customerId} onClose={() => setPlanForm(false)} />
     </Card>
   );
 }
