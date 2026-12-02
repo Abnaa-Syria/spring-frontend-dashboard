@@ -1,5 +1,5 @@
 import {
-  AppstoreOutlined, BarChartOutlined, CalendarOutlined, DashboardOutlined, DropboxOutlined, EnvironmentOutlined, RiseOutlined,
+  AppstoreOutlined, BarChartOutlined, PhoneOutlined, CalendarOutlined, DashboardOutlined, DropboxOutlined, EnvironmentOutlined, RiseOutlined,
   SettingOutlined, ShoppingCartOutlined, TeamOutlined, ToolOutlined, UserOutlined, WalletOutlined,
 } from '@ant-design/icons';
 import type { ReactNode } from 'react';
@@ -26,6 +26,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { path: '/scheduling', label: 'توزيع المهام', icon: <CalendarOutlined />, permission: 'service.assign' },
       { path: '/service-requests', label: 'طلبات الخدمة', icon: <ToolOutlined />, permission: 'service.read' },
       { path: '/technicians', label: 'الفنيين', icon: <TeamOutlined />, permission: 'technician.read' },
+      { path: '/follow-ups', label: 'مكالمات المتابعة', icon: <PhoneOutlined />, permission: 'customer.read' },
       { path: '/customers', label: 'العملاء', icon: <UserOutlined />, permission: 'customer.read' },
       { path: '/zones', label: 'مناطق الخدمة والتسعير', icon: <EnvironmentOutlined />, permission: 'service.read' },
     ],

@@ -18,6 +18,7 @@ const page = <P,>(load: () => Promise<ComponentType<P>>) => lazy(async () => ({ 
 const HomePage = page(async () => (await import('./pages/HomePage')).HomePage);
 const ServiceRequestsPage = page(async () => (await import('./pages/service-requests/ServiceRequestsPage')).ServiceRequestsPage);
 const CustomersPage = page(async () => (await import('./pages/customers/CustomersPage')).CustomersPage);
+const FollowUpsPage = page(async () => (await import('./pages/follow-ups/FollowUpsPage')).FollowUpsPage);
 const CustomerDetailPage = page(async () => (await import('./pages/customers/CustomerDetailPage')).CustomerDetailPage);
 const TechniciansPage = page(async () => (await import('./pages/technicians/TechniciansPage')).TechniciansPage);
 const TechnicianDetailPage = page(async () => (await import('./pages/technicians/TechnicianDetailPage')).TechnicianDetailPage);
@@ -68,6 +69,7 @@ createRoot(document.getElementById('root')!).render(
                   <Route path="service-requests" element={<ServiceRequestsPage key="all" />} />
                   <Route path="service-requests/new" element={<ServiceRequestCreatePage />} />
                   <Route path="service-requests/:id" element={<ServiceRequestDetailPage />} />
+                  <Route path="follow-ups" element={<FollowUpsPage />} />
                   <Route path="customers" element={<CustomersPage />} />
                   <Route path="customers/new" element={<CustomerFormPage key="new" />} />
                   <Route path="customers/:id" element={<CustomerDetailPage />} />
