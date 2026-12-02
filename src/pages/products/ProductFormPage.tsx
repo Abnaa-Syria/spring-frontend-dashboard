@@ -10,7 +10,7 @@ import { PageHeader } from '../../components/PageHeader';
 import { api, errorMessage } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { fmtNumber } from '../../lib/format';
-import { PRODUCT_TYPE, options, type ProductType } from '../../lib/labels';
+import { PRODUCT_TYPE, STAGE_NAME, options, type ProductType } from '../../lib/labels';
 import { useWarehouses } from '../inventory/shared';
 import {
   PRODUCT_FEATURES, SPEC_LABELS, type Category, type ProductFeature, type ProductRow, type ProductSpec, type ProductStock,
@@ -99,6 +99,7 @@ export function ProductFormPage() {
           descriptionAr: existing.descriptionAr ?? undefined,
           warrantyMonths: existing.warrantyMonths ?? undefined,
           replacementIntervalDays: existing.replacementIntervalDays ?? undefined,
+          stage: existing.stage ?? undefined,
           imageUrls: existing.images.map((i) => i.url),
           features: existing.features ?? defaultFeatures(existing.type, existing.warrantyMonths),
           specs: existing.specs ?? [],
@@ -143,6 +144,13 @@ export function ProductFormPage() {
                     <Col xs={12} md={6}>
                       <Form.Item name="replacementIntervalDays" label="مدة التغيير (يوم)" extra="لحساب موعد التغيير القادم">
                         <InputNumber min={1} style={{ width: '100%' }} />
+                      </Form.Item>
+                    </Col>
+                  )}
+                  {type === 'CARTRIDGE' && (
+                    <Col xs={12} md={6}>
+                      <Form.Item name="stage" label="المرحلة" extra="الفني بيعلّم عليها لما يغيّرها">
+                        <Select allowClear options={Object.entries(STAGE_NAME).map(([k, v]) => ({ value: Number(k), label: v }))} />
                       </Form.Item>
                     </Col>
                   )}

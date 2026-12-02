@@ -47,6 +47,7 @@ export interface ProductRow {
   compareAtPrice: string | null;
   warrantyMonths: number | null;
   replacementIntervalDays: number | null;
+  stage: number | null;
   isActive: boolean;
   isSoldOnline: boolean;
   categoryId: number | null;
