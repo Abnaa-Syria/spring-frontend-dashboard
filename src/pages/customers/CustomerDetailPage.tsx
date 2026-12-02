@@ -121,6 +121,7 @@ export function CustomerDetailPage() {
                     <DeviceCard
                       key={d.id}
                       device={d}
+                      customerId={id}
                       address={c.addresses.find((a) => a.id === d.addressId)}
                       onShowHistory={() => { setHistoryDevice(d.id); setTab('history'); }}
                     />
